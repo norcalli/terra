@@ -33,3 +33,5 @@
 *.so
 
 *~
+clang+llvm-18.1.8-x86_64-linux-gnu.tar.xz
+clang+llvm-18.1.8-x86_64-linux-gnu/

@@ -12,6 +12,7 @@
 #include "tcuda.h"
 #include "tdebug.h"
 
+#include <lua.h>
 #include <stdio.h>
 #include <stdarg.h>
 #include <assert.h>
@@ -141,8 +142,13 @@ int terra_lualoadfile(lua_State *L) {
 }
 
 int terra_lualoadstring(lua_State *L) {
-    const char *string = luaL_checkstring(L, -1);
-    if (terra_loadstring(L, string)) {
+    size_t length = 0;
+    const char *buffer_name = "<string>";
+    if (lua_isstring(L, 2)) {
+        buffer_name = luaL_checkstring(L, 2);
+    }
+    const char *buffer_string = luaL_checklstring(L, 1, &length);
+    if (terra_loadbuffer(L, buffer_string, length, buffer_name)) {
         lua_pushnil(L);
         lua_pushvalue(L, -2);
         lua_remove(L, -3);

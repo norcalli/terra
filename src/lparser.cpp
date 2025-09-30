@@ -138,6 +138,8 @@ static Position getposition(LexState *ls) {
 }
 
 static void table_setposition(LexState *ls, int t, Position p) {
+    lua_pushinteger(ls->L, ls->t.seminfo.linebegin);
+    lua_setfield(ls->L, t, "linebegin");
     lua_pushinteger(ls->L, p.linenumber);
     lua_setfield(ls->L, t, "linenumber");
     lua_pushinteger(ls->L, ls->start_offset);

@@ -80,15 +80,39 @@ P.pratt.__call = function(pratt,parser,precortoken,fixity)
 		limit = pratt.infixtable[precortoken].prec
 	end
 	local tt = parser:cur().type
-	local prefixrule = pratt.prefixtable[tt] or pratt.prefixtable[P.default] or P.defaultprefix
-	local results = { prefixrule(parser) }
+	local default_infix = pratt.infixtable[P.default]
+	local prefixrule = pratt.prefixtable[tt]
+	local results
+	if prefixrule then
+		results = { prefixrule(parser) }
+	else
+		prefixrule = pratt.prefixtable[P.default]
+		if prefixrule then
+			results = { prefixrule(parser) }
+			if results[1] ~= nil then
+			else
+				results = { P.defaultprefix(parser) }
+			end
+		else
+			results = { P.defaultprefix(parser) }
+		end
+	end
 	while true do
 		tt = parser:cur().type
-		local op = pratt.infixtable[tt] or pratt.infixtable[P.default]
+		local op = pratt.infixtable[tt] or default_infix
 		if not op or (isleft and op.prec <= limit) or (not isleft and op.prec < limit) then
 			break
 		end
-		results = { op.rule(parser,unpack(results)) }
+		local new_results = { op.rule(parser,unpack(results)) }
+		if op == default_infix then
+			if new_results[1] ~= nil then
+				results = new_results
+			else
+				break
+			end
+		else
+			results = new_results
+		end
 	end
 	return unpack(results)
 end
@@ -98,7 +122,7 @@ end
 --langtable is the table of non-terminal functions and/or pratt parser objects
 --lexer is the lexer object given by the language extension interface
 function P.Parser(langtable,lexer)
-    local instance = {}
+  local instance = {}
 	for k,v in pairs(lexer) do
 		if type(v) == "function" then
 			instance[k] = function(self,...) return v(lexer,...) end
